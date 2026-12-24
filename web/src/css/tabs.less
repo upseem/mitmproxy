@@ -34,10 +34,25 @@
 }
 
 .nav-tabs-lg {
-    > a {
-        padding: 4px 14px;
-        margin: 0 2px -1px;
-        border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 0;
+    background-color: var(--mitmweb-bg-alt);
+
+    > a,
+    > .dropdown > a,
+    > .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 24px;
+        padding: 0 10px;
+        margin: 0;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        color: var(--mitmweb-fg);
+        background-color: transparent;
         transition:
             color 120ms ease,
             background-color 120ms ease,
@@ -45,19 +60,47 @@
 
         &:not(.active):not(.special):hover,
         &:not(.active):not(.special):focus-visible {
-            background-color: var(--mitmweb-bg-alt);
-            border-bottom-color: var(--mitmweb-border-strong);
+            background-color: var(--mitmweb-bg);
+            border-color: var(--mitmweb-border);
         }
 
+        &.active {
+            color: #fff;
+            background-color: var(--mitmweb-accent);
+            border-color: var(--mitmweb-accent-border);
+        }
+
+        &.special,
+        &.special:hover,
         &.special:focus-visible {
-            background-color: var(--mitmweb-accent-active);
+            color: var(--mitmweb-fg);
+            background-color: var(--mitmweb-bg);
+            border-color: var(--mitmweb-border);
         }
     }
 }
 
 .nav-tabs-sm {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--mitmweb-border-light);
+
     > a {
-        padding: 0 7px;
-        margin: 2px 2px -1px;
+        display: inline-flex;
+        align-items: center;
+        height: 22px;
+        padding: 0 8px;
+        margin: 0;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        color: var(--mitmweb-fg);
+
+        &.active {
+            color: #fff;
+            background-color: var(--mitmweb-accent);
+            border-color: var(--mitmweb-accent-border);
+        }
     }
 }
