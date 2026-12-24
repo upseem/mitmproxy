@@ -5,6 +5,9 @@ import { act, fireEvent, render } from "../test-utils";
 import { FLOWS_REMOVE, select } from "../../ducks/flows";
 import { TStore, testState } from "../ducks/tutils";
 import { resetColumnWidths } from "../../ducks/ui/columnWidths";
+import { setResourceTypeFilter } from "../../ducks/ui/resourceTypeFilter";
+import { THTTPFlow } from "../ducks/_tflow";
+import type { HTTPFlow } from "../../flow";
 
 window.addEventListener = jest.fn();
 
@@ -188,5 +191,41 @@ describe("FlowTable Component", () => {
         expect(colWidth(container, "size")).toBe("150px");
         setItem.mockRestore();
         offsetWidth.mockRestore();
+    });
+
+    it("shows only flows that match the selected resource types", () => {
+        const cssFlow: HTTPFlow = THTTPFlow();
+        cssFlow.id = "css-flow";
+        cssFlow.websocket = undefined;
+        cssFlow.request.path = "/app.css";
+        cssFlow.response!.headers = [["Content-Type", "text/css"]];
+
+        const store = TStore({
+            ...testState,
+            flows: {
+                ...testState.flows,
+                list: [cssFlow, ...testState.flows.list],
+                view: [cssFlow, ...testState.flows.view],
+                _listIndex: new Map([
+                    [cssFlow.id, 0],
+                    ...testState.flows._listIndex,
+                ]),
+                _viewIndex: new Map([
+                    [cssFlow.id, 0],
+                    ...testState.flows._viewIndex,
+                ]),
+            },
+        });
+        const { container } = render(<FlowTable />, { store });
+        expect(container.querySelectorAll("tbody tr").length).toBeGreaterThan(
+            2,
+        );
+
+        act(() => store.dispatch(setResourceTypeFilter(["css"])));
+        const rows = [...container.querySelectorAll("tbody tr")].filter(
+            (row) => (row as HTMLElement).style.height === "32px",
+        );
+        expect(rows).toHaveLength(1);
+        expect(rows[0].textContent).toContain("/app.css");
     });
 });

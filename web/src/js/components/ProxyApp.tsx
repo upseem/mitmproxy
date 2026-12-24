@@ -2,6 +2,7 @@ import React, { Component, type JSX } from "react";
 import { onKeyDown } from "../ducks/ui/keyboard";
 import MainView from "./MainView";
 import Header from "./Header";
+import ResourceTypeFilterBar from "./ResourceTypeFilterBar";
 import CommandBar from "./CommandBar";
 import EventLog from "./EventLog";
 import Footer from "./Footer";
@@ -60,6 +61,7 @@ class ProxyAppMain extends Component<ProxyAppMainProps, ProxyAppMainState> {
             <div id="container" tabIndex={0}>
                 <ThemeManager />
                 <Header />
+                <ResourceTypeFilterBar />
                 <MainView />
                 {showCommandBar && <CommandBar key="commandbar" />}
                 {showEventLog && <EventLog key="eventlog" />}

@@ -80,6 +80,9 @@ export const testState: RootState = {
             [FilterName.Highlight]: "~u /path",
         },
         columnWidths: {},
+        resourceTypeFilter: {
+            categories: [],
+        },
     },
     options: defaultOptions,
     flows: {

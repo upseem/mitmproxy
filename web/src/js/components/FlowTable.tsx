@@ -10,6 +10,10 @@ import type { AppDispatch, RootState } from "../ducks";
 import { isValidColumnName } from "../flow/utils";
 import type { ColumnWidths } from "../ducks/ui/columnWidths";
 import { commitColumnWidths, setColumnWidths } from "../ducks/ui/columnWidths";
+import {
+    selectVisibleFlowIndex,
+    selectVisibleFlows,
+} from "../ducks/ui/resourceTypeFilter";
 
 type FlowTableProps = {
     flowView: Flow[];
@@ -235,12 +239,14 @@ export class PureFlowTable extends React.Component<
 }
 
 export default connect((state: RootState) => ({
-    flowView: state.flows.view,
+    flowView: selectVisibleFlows(state),
     highlightedIds: state.flows.highlightedIds,
     selectedIds: state.flows.selectedIds,
     onlySelectedId:
         state.flows.selected.length === 1 && state.flows.selected[0].id,
-    firstSelectedIndex: state.flows._viewIndex.get(state.flows.selected[0]?.id),
+    firstSelectedIndex: selectVisibleFlowIndex(state).get(
+        state.flows.selected[0]?.id,
+    ),
     // Fetch column names once at the table level; avoids N identical
     // useAppSelector subscriptions inside each FlowRow.
     displayColumnNames: state.options.web_columns,
