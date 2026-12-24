@@ -5,6 +5,7 @@ import optionsEditor from "./optionsEditor";
 import tabs from "./tabs";
 import filter from "./filter";
 import columnWidths from "./columnWidths";
+import resourceTypeFilter from "./resourceTypeFilter";
 
 // TODO: Just move ducks/ui/* into ducks/?
 export default combineReducers({
@@ -14,4 +15,5 @@ export default combineReducers({
     tabs,
     filter,
     columnWidths,
+    resourceTypeFilter,
 });
