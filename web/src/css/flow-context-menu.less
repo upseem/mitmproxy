@@ -1,0 +1,41 @@
+.dropdown-menu.flow-context-menu,
+.dropdown-menu.flow-context-menu .dropdown-menu {
+    z-index: 2000;
+    min-width: 180px;
+    max-height: none;
+    overflow: visible;
+}
+
+.flow-context-submenu {
+    position: relative;
+}
+
+.flow-context-submenu > .dropdown-menu {
+    display: none;
+    position: absolute;
+    left: 100%;
+    top: 0;
+    min-width: 240px;
+}
+
+.flow-context-submenu:hover > .dropdown-menu,
+.flow-context-submenu:focus-within > .dropdown-menu {
+    display: block;
+}
+
+.flow-context-menu li.disabled > a {
+    color: var(--mitmweb-fg-muted);
+    cursor: default;
+}
+
+.edit-resend-modal label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.edit-resend-modal input,
+.edit-resend-modal textarea {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}

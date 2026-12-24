@@ -14,6 +14,7 @@ import type { RootStore } from "../ducks/store";
 import { setCurrent, Tab } from "../ducks/ui/tabs";
 import { selectTab } from "../ducks/ui/flow";
 import { setFilter, setHighlight } from "../ducks/ui/filter";
+import { setResourceTypeFilter } from "../ducks/ui/resourceTypeFilter";
 
 const mockStore = configureStore();
 history.replaceState = jest.fn();
@@ -31,6 +32,15 @@ describe("updateStoreFromUrl", () => {
         const store = mockStore();
         updateStoreFromUrl(store as RootStore);
         expect(store.getActions()).toEqual([setHighlight("foo")]);
+    });
+
+    it("should handle resource type query", () => {
+        window.location.hash = "#/flows?t=css,js";
+        const store = mockStore();
+        updateStoreFromUrl(store as RootStore);
+        expect(store.getActions()).toEqual([
+            setResourceTypeFilter(["css", "js"]),
+        ]);
     });
 
     it("should handle show event log", () => {

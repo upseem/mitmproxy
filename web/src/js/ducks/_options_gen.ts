@@ -8,6 +8,7 @@ export interface OptionsState {
     block_list: string[];
     block_private: boolean;
     body_size_limit: string | undefined;
+    boringfail: boolean;
     cert_passphrase: string | undefined;
     certs: string[];
     ciphers_client: string | undefined;
@@ -96,6 +97,7 @@ export interface OptionsState {
     view_filter: string | undefined;
     view_order: string;
     view_order_reversed: boolean;
+    view_recording: boolean;
     web_columns: string[];
     web_debug: boolean;
     web_host: string;
@@ -118,6 +120,7 @@ export const defaultState: OptionsState = {
     block_list: [],
     block_private: false,
     body_size_limit: undefined,
+    boringfail: false,
     cert_passphrase: undefined,
     certs: [],
     ciphers_client: undefined,
@@ -206,6 +209,7 @@ export const defaultState: OptionsState = {
     view_filter: undefined,
     view_order: "time",
     view_order_reversed: false,
+    view_recording: true,
     web_columns: ["tls", "icon", "path", "method", "status", "size", "time"],
     web_debug: false,
     web_host: "127.0.0.1",

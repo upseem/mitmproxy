@@ -82,4 +82,30 @@ test("addInterceptFilter", async () => {
     expect(fetchMock.mock.calls[1][1]?.body).toEqual(
         '{"intercept":"~u foo | ~u bar"}',
     );
+
+    store.dispatch(
+        optionsActions.OPTIONS_UPDATE({
+            intercept: {
+                value: "~u foo | ~u bar",
+                default: "",
+                help: "Intercept filter",
+                type: "str",
+            },
+        }),
+    );
+    await store.dispatch(optionsActions.removeInterceptFilter("~u foo"));
+    expect(fetchMock.mock.calls[2][1]?.body).toEqual('{"intercept":"~u bar"}');
+
+    store.dispatch(
+        optionsActions.OPTIONS_UPDATE({
+            intercept: {
+                value: undefined,
+                default: "",
+                help: "Intercept filter",
+                type: "str",
+            },
+        }),
+    );
+    await store.dispatch(optionsActions.removeInterceptFilter("~u bar"));
+    expect(fetchMock.mock.calls).toHaveLength(3);
 });

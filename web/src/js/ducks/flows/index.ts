@@ -4,6 +4,10 @@ import type { Flow } from "../../flow";
 import { sortFunctions } from "../../flow/utils";
 import type { AppDispatch, RootState } from "../store";
 import { FilterName } from "../ui/filter";
+import {
+    selectVisibleFlowIndex,
+    selectVisibleFlows,
+} from "../ui/resourceTypeFilter";
 import type { Comparer, UnknownAction } from "@reduxjs/toolkit";
 import { createAction } from "@reduxjs/toolkit";
 import {
@@ -384,23 +388,27 @@ export function makeSort({
     };
 }
 
-export function selectRelative(flows: FlowsState, shift: number) {
+export function selectRelative(
+    flows: FlowsState,
+    shift: number,
+    view: Flow[] = flows.view,
+) {
     const lastSelected: Flow | undefined =
         flows.selected[flows.selected.length - 1];
-    const currentSelectionIndex: number | undefined = flows._viewIndex.get(
-        lastSelected?.id,
-    );
+    const currentSelectionIndex = lastSelected
+        ? view.findIndex((flow) => flow.id === lastSelected.id)
+        : -1;
     const minIndex = 0;
-    const maxIndex = flows.view.length - 1;
+    const maxIndex = view.length - 1;
     let newIndex: number;
-    if (currentSelectionIndex === undefined) {
+    if (currentSelectionIndex < 0) {
         newIndex = shift < 0 ? minIndex : maxIndex;
     } else {
         newIndex = currentSelectionIndex + shift;
         newIndex = window.Math.max(newIndex, minIndex);
         newIndex = window.Math.min(newIndex, maxIndex);
     }
-    const flow = flows.view[newIndex];
+    const flow = view[newIndex];
     return select(flow ? [flow] : []);
 }
 
@@ -419,19 +427,22 @@ export function selectToggle(flow: Flow) {
 /** Select a range of flows with shift + click. */
 export function selectRange(flow: Flow) {
     return (dispatch: AppDispatch, getState: () => RootState) => {
-        const { flows } = getState();
+        const state = getState();
+        const { flows } = state;
         const prev = flows.selected[flows.selected.length - 1];
+        const view = selectVisibleFlows(state);
+        const viewIndex = selectVisibleFlowIndex(state);
 
-        const thisIndex = flows._viewIndex.get(flow.id);
-        const prevIndex = flows._viewIndex.get(prev?.id);
+        const thisIndex = viewIndex.get(flow.id);
+        const prevIndex = prev ? viewIndex.get(prev.id) : undefined;
         if (thisIndex === undefined || prevIndex === undefined) {
             return dispatch(select([flow]));
         }
         let newSelection: Flow[];
         if (thisIndex <= prevIndex) {
-            newSelection = flows.view.slice(thisIndex, prevIndex + 1);
+            newSelection = view.slice(thisIndex, prevIndex + 1);
         } else {
-            newSelection = flows.view.slice(prevIndex + 1, thisIndex + 1);
+            newSelection = view.slice(prevIndex + 1, thisIndex + 1);
             newSelection.push(prev); // Keep this at the end if the user shift-clicks again.
         }
         return dispatch(select(newSelection));

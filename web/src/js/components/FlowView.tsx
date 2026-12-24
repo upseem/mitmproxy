@@ -18,6 +18,7 @@ import type {
     WebSocketData,
 } from "../flow";
 import classnames from "classnames";
+import InterceptBanner from "./InterceptBanner";
 import TcpMessages from "./FlowView/TcpMessages";
 import UdpMessages from "./FlowView/UdpMessages";
 import * as flowsActions from "../ducks/flows";
@@ -164,6 +165,7 @@ export default function FlowView() {
                     </a>
                 ))}
             </nav>
+            <InterceptBanner flow={flow} />
             {renderTab(active, flow)}
         </div>
     );

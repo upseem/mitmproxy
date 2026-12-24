@@ -98,3 +98,17 @@ export function addInterceptFilter(example) {
         dispatch(update("intercept", intercept));
     };
 }
+
+export function removeInterceptFilter(example: string) {
+    return (dispatch, getState) => {
+        const intercept = getState().options.intercept;
+        if (!intercept) {
+            return;
+        }
+        const next = intercept
+            .split(" | ")
+            .filter((part) => part !== example)
+            .join(" | ");
+        dispatch(update("intercept", next || null));
+    };
+}

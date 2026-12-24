@@ -6,6 +6,10 @@
  * - push updates to the URL later on.
  */
 import { FilterName, setFilter, setHighlight } from "./ducks/ui/filter";
+import {
+    parseResourceTypeFilter,
+    setResourceTypeFilter,
+} from "./ducks/ui/resourceTypeFilter";
 import { select } from "./ducks/flows";
 import { selectTab } from "./ducks/ui/flow";
 import * as eventLogActions from "./ducks/eventLog";
@@ -16,6 +20,7 @@ import { Tab, setCurrent } from "./ducks/ui/tabs";
 const Query = {
     SEARCH: "s",
     HIGHLIGHT: "h",
+    RESOURCE_TYPE: "t",
     SHOW_EVENTLOG: "e",
     SHOW_COMMANDBAR: "c",
 };
@@ -54,6 +59,11 @@ export function updateStoreFromUrl(store: RootStore) {
                 case Query.HIGHLIGHT:
                     store.dispatch(setHighlight(value));
                     break;
+                case Query.RESOURCE_TYPE:
+                    store.dispatch(
+                        setResourceTypeFilter(parseResourceTypeFilter(value)),
+                    );
+                    break;
                 case Query.SHOW_EVENTLOG:
                     if (!store.getState().eventLog.visible)
                         store.dispatch(eventLogActions.toggleVisibility());
@@ -74,6 +84,8 @@ export function updateUrlFromStore(store: RootStore) {
     const query = {
         [Query.SEARCH]: state.ui.filter[FilterName.Search],
         [Query.HIGHLIGHT]: state.ui.filter[FilterName.Highlight],
+        [Query.RESOURCE_TYPE]:
+            state.ui.resourceTypeFilter.categories.join(",") || undefined,
         [Query.SHOW_EVENTLOG]: state.eventLog.visible,
         [Query.SHOW_COMMANDBAR]: state.commandBar.visible,
     };

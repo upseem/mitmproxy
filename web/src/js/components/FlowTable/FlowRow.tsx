@@ -32,6 +32,19 @@ export default React.memo(function FlowRow({
         "has-response": flow.type === "http" && flow.response,
     });
 
+    const onContextMenu = useCallback(
+        (e: React.MouseEvent<HTMLTableRowElement>) => {
+            e.preventDefault();
+            dispatch(select([flow]));
+            window.dispatchEvent(
+                new CustomEvent("mitmweb-flow-contextmenu", {
+                    detail: { flowId: flow.id, x: e.clientX, y: e.clientY },
+                }),
+            );
+        },
+        [dispatch, flow],
+    );
+
     const onClick = useCallback(
         (e: React.MouseEvent<HTMLTableRowElement>) => {
             // The quickaction buttons act on the flow themselves; the rest of their column selects the row like any other cell.
@@ -54,7 +67,12 @@ export default React.memo(function FlowRow({
         .concat(columns.quickactions);
 
     return (
-        <tr className={className} onClick={onClick} style={{ height }}>
+        <tr
+            className={className}
+            onClick={onClick}
+            onContextMenu={onContextMenu}
+            style={{ height }}
+        >
             {displayColumns.map((Column) => (
                 <Column key={Column.name} flow={flow} rowNumber={rowNumber} />
             ))}

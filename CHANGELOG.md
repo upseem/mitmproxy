@@ -7,6 +7,19 @@
 
 ## Unreleased: mitmproxy next
 
+- Add `--boringfail` to exploit CVE-2026-114015 on vulnerable Apple
+  libboringssl clients by serving a malformed leaf followed by the genuine
+  upstream certificate chain. This intentionally breaks certificate validation
+  for non-vulnerable clients; HTTP/3 is unaffected.
+  ([#8731](https://github.com/mitmproxy/mitmproxy/pull/8731), @3j27)
+- mitmweb: Add Chrome DevTools-style resource type filters for All, Fetch/XHR, documents, CSS, JS,
+  fonts, images, media, manifests, sockets, Wasm, and other traffic.
+- mitmweb: Add pause/resume recording and a one-click clear button for flows and the event log.
+- mitmweb: Add a flow context menu to copy requests as URL, cURL, PowerShell, fetch, or HAR,
+  replay a request, and edit a request before sending it again.
+- mitmweb: Add a host structure view, focus-on-host filtering, Map Local / Map Remote rules,
+  and URL breakpoints with resume or abort for intercepted flows.
+- mitmweb: Restyle the original header, menus, flow table, and footer to match the compact toolbar.
 - Fix `cut`, `cut.save` and `cut.clip` returning empty values for cut specs that have a space after
   a comma, such as `request.method, request.url`.
   ([#8717](https://github.com/mitmproxy/mitmproxy/pull/8717), @amdadulbari)

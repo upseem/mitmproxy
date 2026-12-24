@@ -4,6 +4,7 @@ import * as modalActions from "./modal";
 import { tabsForFlow } from "../../components/FlowView";
 import { runCommand } from "../../utils";
 import type { AppDispatch, RootState } from "../store";
+import { selectVisibleFlows } from "./resourceTypeFilter";
 
 export function onKeyDown(e: KeyboardEvent) {
     //console.debug("onKeyDown", e)
@@ -13,36 +14,42 @@ export function onKeyDown(e: KeyboardEvent) {
     const key = e.key;
     e.preventDefault();
     return (dispatch: AppDispatch, getState: () => RootState) => {
-        const { flows } = getState();
+        const state = getState();
+        const { flows } = state;
+        const visibleFlows = selectVisibleFlows(state);
         const selectedFlows = flows.selected;
         const flow = selectedFlows[0];
 
         switch (key) {
             case "k":
             case "ArrowUp":
-                dispatch(flowsActions.selectRelative(flows, -1));
+                dispatch(flowsActions.selectRelative(flows, -1, visibleFlows));
                 break;
 
             case "j":
             case "ArrowDown":
-                dispatch(flowsActions.selectRelative(flows, +1));
+                dispatch(flowsActions.selectRelative(flows, +1, visibleFlows));
                 break;
 
             case " ":
             case "PageDown":
-                dispatch(flowsActions.selectRelative(flows, +10));
+                dispatch(flowsActions.selectRelative(flows, +10, visibleFlows));
                 break;
 
             case "PageUp":
-                dispatch(flowsActions.selectRelative(flows, -10));
+                dispatch(flowsActions.selectRelative(flows, -10, visibleFlows));
                 break;
 
             case "End":
-                dispatch(flowsActions.selectRelative(flows, +1e10));
+                dispatch(
+                    flowsActions.selectRelative(flows, +1e10, visibleFlows),
+                );
                 break;
 
             case "Home":
-                dispatch(flowsActions.selectRelative(flows, -1e10));
+                dispatch(
+                    flowsActions.selectRelative(flows, -1e10, visibleFlows),
+                );
                 break;
 
             case "Escape":
