@@ -1,7 +1,11 @@
 import { copyToClipboard, runCommand } from "../utils";
 import type { Flow } from "../flow";
 
-export const copy = async (flow: Flow, format: string): Promise<void> => {
+export const copy = async (
+    flow: Flow,
+    format: string,
+    writeClipboard = true,
+): Promise<string | undefined> => {
     // Safari: We need to call copyToClipboard _right away_ with a promise,
     // otherwise we're losing user intent and can't copy anymore.
     const formatted = (async () => {
@@ -15,8 +19,13 @@ export const copy = async (flow: Flow, format: string): Promise<void> => {
         }
     })();
     try {
-        await copyToClipboard(formatted);
+        if (writeClipboard) {
+            await copyToClipboard(formatted);
+            return undefined;
+        }
+        return await formatted;
     } catch (err) {
         alert(err);
+        return undefined;
     }
 };

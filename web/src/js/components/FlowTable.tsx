@@ -14,6 +14,7 @@ import {
     selectVisibleFlowIndex,
     selectVisibleFlows,
 } from "../ducks/ui/resourceTypeFilter";
+import FlowContextMenu from "./FlowTable/FlowContextMenu";
 
 type FlowTableProps = {
     flowView: Flow[];
@@ -31,6 +32,7 @@ type FlowTableProps = {
 type FlowTableState = {
     vScroll: VScroll;
     viewportTop: number;
+    contextMenu?: { flowId: string; x: number; y: number };
 };
 
 export class PureFlowTable extends React.Component<
@@ -53,6 +55,19 @@ export class PureFlowTable extends React.Component<
         this.onViewportUpdate = this.onViewportUpdate.bind(this);
         this.onColumnResize = this.onColumnResize.bind(this);
         this.onColumnResizeEnd = this.onColumnResizeEnd.bind(this);
+        this.onFlowContextMenu = this.onFlowContextMenu.bind(this);
+        this.closeContextMenu = this.closeContextMenu.bind(this);
+    }
+
+    onFlowContextMenu(event: Event) {
+        const detail = (
+            event as CustomEvent<{ flowId: string; x: number; y: number }>
+        ).detail;
+        this.setState({ contextMenu: detail });
+    }
+
+    closeContextMenu() {
+        this.setState({ contextMenu: undefined });
     }
 
     onColumnResize(widths: ColumnWidths) {
@@ -65,11 +80,19 @@ export class PureFlowTable extends React.Component<
 
     componentDidMount() {
         window.addEventListener("resize", this.onViewportUpdate);
+        window.addEventListener(
+            "mitmweb-flow-contextmenu",
+            this.onFlowContextMenu,
+        );
         this.onViewportUpdate();
     }
 
     componentWillUnmount() {
         window.removeEventListener("resize", this.onViewportUpdate);
+        window.removeEventListener(
+            "mitmweb-flow-contextmenu",
+            this.onFlowContextMenu,
+        );
     }
 
     getSnapshotBeforeUpdate() {
@@ -233,6 +256,25 @@ export class PureFlowTable extends React.Component<
                         <tr style={{ height: vScroll.paddingBottom }} />
                     </tbody>
                 </table>
+                {this.state.contextMenu &&
+                    (() => {
+                        const flow = flowView.find(
+                            (item) =>
+                                item.id === this.state.contextMenu?.flowId,
+                        );
+                        if (!flow || !this.state.contextMenu) {
+                            return null;
+                        }
+                        return (
+                            <FlowContextMenu
+                                flow={flow}
+                                listedFlows={flowView}
+                                x={this.state.contextMenu.x}
+                                y={this.state.contextMenu.y}
+                                onClose={this.closeContextMenu}
+                            />
+                        );
+                    })()}
             </div>
         );
     }

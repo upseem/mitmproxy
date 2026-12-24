@@ -162,6 +162,22 @@ class TestExportCurlCommand:
             assert export.curl_command(get_request) == result
 
 
+def test_export_url_fetch_and_powershell(get_flow):
+    e = export.Export()
+    with taddons.context() as tctx:
+        tctx.configure(e)
+        assert export.request_url(get_flow) == get_flow.request.pretty_url
+        fetch = export.fetch_command(get_flow)
+        assert 'fetch("http://address:22/path?a=foo&a=bar&b=baz"' in fetch
+        assert '"method": "GET"' in fetch
+        node = export.fetch_node_command(get_flow)
+        assert node.startswith("await fetch(")
+        powershell = export.powershell_command(get_flow)
+        assert powershell.startswith("Invoke-WebRequest ")
+        assert "-Method GET" in powershell
+        assert export.response_body(get_flow) == "Test Response Body"
+
+
 class TestExportHttpieCommand:
     def test_get(self, get_request):
         result = (
@@ -305,7 +321,18 @@ def test_export(tmp_path) -> None:
     with taddons.context() as tctx:
         tctx.configure(e)
 
-        assert e.formats() == ["curl", "httpie", "raw", "raw_request", "raw_response"]
+        assert e.formats() == [
+            "curl",
+            "fetch",
+            "fetch_node",
+            "httpie",
+            "powershell",
+            "raw",
+            "raw_request",
+            "raw_response",
+            "response_body",
+            "url",
+        ]
         with pytest.raises(exceptions.CommandError):
             e.file("nonexistent", tflow.tflow(resp=True), f)
 

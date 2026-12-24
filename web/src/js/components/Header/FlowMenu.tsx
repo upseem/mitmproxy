@@ -235,7 +235,20 @@ function ExportButton({ flow }: { flow: Flow }) {
             <MenuItem onClick={() => copy(flow, "raw")}>
                 Copy raw request and response
             </MenuItem>
+            <MenuItem onClick={() => copy(flow, "url")}>Copy URL</MenuItem>
             <MenuItem onClick={() => copy(flow, "curl")}>Copy as cURL</MenuItem>
+            <MenuItem onClick={() => copy(flow, "powershell")}>
+                Copy as PowerShell
+            </MenuItem>
+            <MenuItem onClick={() => copy(flow, "fetch")}>
+                Copy as fetch
+            </MenuItem>
+            <MenuItem onClick={() => copy(flow, "fetch_node")}>
+                Copy as fetch (Node.js)
+            </MenuItem>
+            <MenuItem onClick={() => copy(flow, "response_body")}>
+                Copy response
+            </MenuItem>
             <MenuItem onClick={() => copy(flow, "httpie")}>
                 Copy as HTTPie
             </MenuItem>

@@ -1,3 +1,4 @@
+import json
 import logging
 import shlex
 from collections.abc import Callable
@@ -58,6 +59,92 @@ def request_content_for_console(request: http.Request) -> str:
         return f'"$(printf {shlex.quote(escaped_text)})"'
 
     return shlex.quote(escaped_text)
+
+
+def request_url(f: flow.Flow) -> str:
+    request = cleanup_request(f)
+    return request.pretty_url
+
+
+def _header_pairs(request: http.Request) -> list[tuple[str, str]]:
+    return [
+        (k, v)
+        for k, v in request.headers.items(multi=True)
+        if k.lower() not in {"content-length", ":authority"}
+    ]
+
+
+def _request_text(request: http.Request) -> str | None:
+    if not request.content:
+        return None
+    try:
+        text = request.get_text(strict=True)
+    except ValueError:
+        raise exceptions.CommandError("Request content must be valid unicode")
+    return text
+
+
+def _powershell_quote(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def powershell_command(f: flow.Flow) -> str:
+    request = cleanup_request(f)
+    pop_headers(request)
+    headers = _header_pairs(request)
+    parts = [
+        "Invoke-WebRequest",
+        f"-Uri {_powershell_quote(request.pretty_url)}",
+        f"-Method {request.method}",
+    ]
+    if headers:
+        header_items = "; ".join(
+            f"{_powershell_quote(k)} = {_powershell_quote(v)}" for k, v in headers
+        )
+        parts.append(f"-Headers @{{ {header_items} }}")
+    text = _request_text(request)
+    if text is not None:
+        parts.append(f"-Body {_powershell_quote(text)}")
+    return " ".join(parts)
+
+
+def _fetch_snippet(f: flow.Flow, node: bool) -> str:
+    request = cleanup_request(f)
+    pop_headers(request)
+    headers = {k: v for k, v in _header_pairs(request)}
+    options: dict[str, object] = {"method": request.method}
+    if headers:
+        options["headers"] = headers
+    text = _request_text(request)
+    if text is not None:
+        options["body"] = text
+    snippet = (
+        "fetch(" + json_dumps(request.pretty_url) + ", " + json_dumps(options) + ")"
+    )
+    if node:
+        return "await " + snippet
+    return snippet
+
+
+def fetch_command(f: flow.Flow) -> str:
+    return _fetch_snippet(f, node=False)
+
+
+def fetch_node_command(f: flow.Flow) -> str:
+    return _fetch_snippet(f, node=True)
+
+
+def response_body(f: flow.Flow) -> str:
+    response = cleanup_response(f)
+    try:
+        text = response.get_text(strict=True)
+    except ValueError:
+        raise exceptions.CommandError("Response content must be valid unicode")
+    return text or ""
+
+
+def json_dumps(value: object) -> str:
+    return json.dumps(value, ensure_ascii=False, indent=2)
 
 
 def curl_command(f: flow.Flow) -> str:
@@ -158,10 +245,15 @@ def raw(f: flow.Flow, separator=b"\r\n\r\n") -> bytes:
 
 formats: dict[str, Callable[[flow.Flow], str | bytes]] = dict(
     curl=curl_command,
+    fetch=fetch_command,
+    fetch_node=fetch_node_command,
     httpie=httpie_command,
+    powershell=powershell_command,
     raw=raw,
     raw_request=raw_request,
     raw_response=raw_response,
+    response_body=response_body,
+    url=request_url,
 )
 
 
