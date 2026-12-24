@@ -14,6 +14,7 @@
   ([#8731](https://github.com/mitmproxy/mitmproxy/pull/8731), @3j27)
 - mitmweb: Add Chrome DevTools-style resource type filters for All, Fetch/XHR, documents, CSS, JS,
   fonts, images, media, manifests, sockets, Wasm, and other traffic.
+- mitmweb: Add pause/resume recording and a one-click clear button for flows and the event log.
 - Fix `cut`, `cut.save` and `cut.clip` returning empty values for cut specs that have a space after
   a comma, such as `request.method, request.url`.
   ([#8717](https://github.com/mitmproxy/mitmproxy/pull/8717), @amdadulbari)

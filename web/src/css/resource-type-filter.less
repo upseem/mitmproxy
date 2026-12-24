@@ -8,6 +8,41 @@
     background-color: var(--mitmweb-bg-alt);
 }
 
+.resource-type-filter-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--mitmweb-border);
+    border-radius: 12px;
+    background-color: var(--mitmweb-bg);
+    color: var(--mitmweb-fg);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--mitmweb-bg-hover);
+    }
+
+    &.paused {
+        border-color: var(--mitmweb-warning);
+        color: var(--mitmweb-text-warning);
+    }
+}
+
+.resource-type-filter-record-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--mitmweb-danger);
+}
+
+.resource-type-filter-action.paused .resource-type-filter-record-dot {
+    background-color: var(--mitmweb-fg-muted);
+}
+
 .resource-type-filter-btn {
     display: inline-flex;
     align-items: center;

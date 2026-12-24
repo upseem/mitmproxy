@@ -12,6 +12,9 @@ import {
     RESOURCE_CATEGORY_LABELS,
     type ResourceCategory,
 } from "../flow/resourceCategory";
+import { update as updateOptions } from "../ducks/options";
+import { clear as clearFlows } from "../ducks/flows";
+import Icon from "./common/Icon";
 
 export default function ResourceTypeFilterBar() {
     const dispatch = useAppDispatch();
@@ -23,6 +26,7 @@ export default function ResourceTypeFilterBar() {
     const visibleCount = useAppSelector(
         (state) => selectVisibleFlows(state).length,
     );
+    const recording = useAppSelector((state) => state.options.view_recording);
 
     const counts = useMemo(() => {
         const next: Record<ResourceCategory, number> = {
@@ -68,6 +72,30 @@ export default function ResourceTypeFilterBar() {
             role="toolbar"
             aria-label="按资源类型过滤"
         >
+            <button
+                type="button"
+                className={classnames("resource-type-filter-action", {
+                    recording,
+                    paused: !recording,
+                })}
+                aria-pressed={recording}
+                title={recording ? "暂停记录" : "继续记录"}
+                onClick={() =>
+                    dispatch(updateOptions("view_recording", !recording))
+                }
+            >
+                <span className="resource-type-filter-record-dot" />
+                {recording ? "记录中" : "已暂停"}
+            </button>
+            <button
+                type="button"
+                className="resource-type-filter-action"
+                title="清空流量和事件日志"
+                onClick={() => dispatch(clearFlows())}
+            >
+                <Icon name="closeCircle" size={14} />
+                清空
+            </button>
             <button
                 type="button"
                 className={classnames("resource-type-filter-btn", {

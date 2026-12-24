@@ -163,6 +163,7 @@ class View(collections.abc.Sequence):
         self.order_key: _OrderKey = self.default_order
         self.order_reversed = False
         self.focus_follow = False
+        self.recording = True
 
         self._view = sortedcontainers.SortedListWithKey(key=self.order_key)
 
@@ -202,6 +203,12 @@ class View(collections.abc.Sequence):
         )
         loader.add_option(
             "console_focus_follow", bool, False, "Focus follows new flows."
+        )
+        loader.add_option(
+            "view_recording",
+            bool,
+            True,
+            "Record new flows in the view. When disabled, traffic is still proxied.",
         )
 
     def store_count(self):
@@ -579,9 +586,15 @@ class View(collections.abc.Sequence):
             self.set_reversed(ctx.options.view_order_reversed)
         if "console_focus_follow" in updated:
             self.focus_follow = ctx.options.console_focus_follow
+        if "view_recording" in updated:
+            self.recording = ctx.options.view_recording
+
+    def _record_live(self, f) -> None:
+        if self.recording:
+            self.add([f])
 
     def requestheaders(self, f):
-        self.add([f])
+        self._record_live(f)
 
     def error(self, f):
         self.update([f])
@@ -599,7 +612,7 @@ class View(collections.abc.Sequence):
         self.update([f])
 
     def tcp_start(self, f):
-        self.add([f])
+        self._record_live(f)
 
     def tcp_message(self, f):
         self.update([f])
@@ -611,7 +624,7 @@ class View(collections.abc.Sequence):
         self.update([f])
 
     def udp_start(self, f):
-        self.add([f])
+        self._record_live(f)
 
     def udp_message(self, f):
         self.update([f])
@@ -623,7 +636,7 @@ class View(collections.abc.Sequence):
         self.update([f])
 
     def dns_request(self, f):
-        self.add([f])
+        self._record_live(f)
 
     def dns_response(self, f):
         self.update([f])

@@ -683,6 +683,20 @@ def test_configure():
         tctx.configure(v, console_focus_follow=True)
         assert v.focus_follow
 
+        tctx.configure(v, view_recording=False)
+        assert not v.recording
+        paused = tft(start=4)
+        v.requestheaders(paused)
+        v.tcp_start(tflow.ttcpflow())
+        v.udp_start(tflow.tudpflow())
+        v.dns_request(tflow.tdnsflow())
+        assert paused not in v
+        assert v.store_count() == 0
+
+        tctx.configure(v, view_recording=True)
+        v.requestheaders(paused)
+        assert list(v) == [paused]
+
 
 @pytest.mark.parametrize(
     "marker, expected",
