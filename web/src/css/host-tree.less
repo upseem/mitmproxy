@@ -1,0 +1,118 @@
+.host-tree {
+    flex: 0 0 220px;
+    overflow: auto;
+    border-right: 1px solid var(--mitmweb-border-strong);
+    background-color: var(--mitmweb-bg-alt);
+    padding: 6px 0;
+}
+
+.host-tree-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--mitmweb-fg);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background-color: var(--mitmweb-bg-hover);
+    }
+
+    &.active {
+        background-color: var(--mitmweb-accent);
+        color: #fff;
+
+        .host-tree-count {
+            color: #fff;
+        }
+    }
+}
+
+.host-tree-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.host-tree-count {
+    flex: 0 0 auto;
+    color: var(--mitmweb-fg-muted);
+    font-size: 12px;
+}
+
+.host-tree-title {
+    padding: 4px 10px 8px;
+    color: var(--mitmweb-fg-muted);
+    font-size: 12px;
+}
+
+.intercept-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--mitmweb-border-strong);
+    background-color: var(--mitmweb-bg-alt);
+}
+
+.map-rule-modal label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.map-rule-modal input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+}
+
+.map-rule-kind {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+
+    button {
+        padding: 4px 10px;
+        border: 1px solid var(--mitmweb-border);
+        border-radius: 12px;
+        background-color: var(--mitmweb-bg);
+        color: var(--mitmweb-fg);
+        cursor: pointer;
+
+        &.active {
+            border-color: var(--mitmweb-accent-border);
+            background-color: var(--mitmweb-accent);
+            color: #fff;
+        }
+    }
+}
+
+.map-rule-help,
+.map-rule-empty {
+    color: var(--mitmweb-fg-muted);
+}
+
+.map-rule-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+
+    li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+    }
+
+    code {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

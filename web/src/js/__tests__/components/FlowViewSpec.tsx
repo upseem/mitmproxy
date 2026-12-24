@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, screen } from "../test-utils";
+import { act, fireEvent, render, screen, waitFor } from "../test-utils";
 import FlowView from "../../components/FlowView";
 import * as flowActions from "../../ducks/flows";
 import fetchMock, { enableFetchMocks } from "jest-fetch-mock";
@@ -65,4 +65,36 @@ test("FlowView", async () => {
 
     fireEvent.click(getByTestId("close-button-id"));
     expect(store.getState().flows.selected).toEqual([]);
+});
+
+test("shows resume and abort actions for an intercepted flow", async () => {
+    fetchMock.mockResponse(
+        JSON.stringify({
+            text: "body",
+            view_name: "raw",
+            syntax_highlight: "none",
+            description: "",
+        }),
+    );
+    const { store } = render(<FlowView />);
+    act(() =>
+        store.dispatch(flowActions.select([store.getState().flows.list[0]])),
+    );
+
+    expect(screen.getByText(/已拦截/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "放行" }));
+    await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+            `./flows/${store.getState().flows.list[0].id}/resume`,
+            expect.objectContaining({ method: "POST" }),
+        ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "中止" }));
+    await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+            `./flows/${store.getState().flows.list[0].id}/kill`,
+            expect.objectContaining({ method: "POST" }),
+        ),
+    );
 });

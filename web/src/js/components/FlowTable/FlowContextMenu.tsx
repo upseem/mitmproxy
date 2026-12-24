@@ -1,17 +1,22 @@
 import React, { useEffect } from "react";
 import { createPortal } from "react-dom";
 import type { Flow } from "../../flow";
-import { canReplay } from "../../flow/utils";
+import { canReplay, RequestUtils } from "../../flow/utils";
 import { copy } from "../../flow/export";
 import {
     copyListedFormat,
     copyListedHar,
     copyListedUrls,
 } from "../../flow/copyListed";
-import { useAppDispatch } from "../../ducks";
+import { useAppDispatch, useAppSelector } from "../../ducks";
 import { fetchApi } from "../../utils";
 import { setActiveModal } from "../../ducks/ui/modal";
 import { openEditResend } from "../Modal/EditResendModal";
+import { openMapRule } from "../Modal/MapRuleModal";
+import { flowHost, hostFilter, urlInterceptFilter } from "../../flow/host";
+import { setFilter } from "../../ducks/ui/filter";
+import { setFocusedHost } from "../../ducks/ui/flowListView";
+import { addInterceptFilter, removeInterceptFilter } from "../../ducks/options";
 
 type FlowContextMenuProps = {
     flow: Flow;
@@ -30,6 +35,15 @@ export default function FlowContextMenu({
 }: FlowContextMenuProps) {
     const dispatch = useAppDispatch();
     const http = flow.type === "http";
+    const intercept = useAppSelector((state) => state.options.intercept);
+    const url =
+        http && flow.type === "http"
+            ? RequestUtils.pretty_url(flow.request)
+            : "";
+    const breakpoint = url ? urlInterceptFilter(url) : "";
+    const breakpointActive = Boolean(
+        breakpoint && intercept && intercept.includes(breakpoint),
+    );
 
     useEffect(() => {
         const close = () => onClose();
@@ -138,6 +152,63 @@ export default function FlowContextMenu({
                     </MenuAction>
                 </ul>
             </li>
+            <li role="separator" className="menu-divider" />
+            <MenuAction
+                onClick={() =>
+                    run(() => {
+                        dispatch(setFocusedHost(flowHost(flow)));
+                        dispatch(setFilter(hostFilter(flow)));
+                    })
+                }
+            >
+                只看这个主机
+            </MenuAction>
+            <MenuAction
+                onClick={() =>
+                    run(() => {
+                        dispatch(setFocusedHost(null));
+                        dispatch(setFilter(""));
+                    })
+                }
+            >
+                显示全部主机
+            </MenuAction>
+            <MenuAction
+                disabled={!http}
+                onClick={() =>
+                    run(() => {
+                        openMapRule("local", url);
+                        dispatch(setActiveModal("MapRuleModal"));
+                    })
+                }
+            >
+                Map Local...
+            </MenuAction>
+            <MenuAction
+                disabled={!http}
+                onClick={() =>
+                    run(() => {
+                        openMapRule("remote", url);
+                        dispatch(setActiveModal("MapRuleModal"));
+                    })
+                }
+            >
+                Map Remote...
+            </MenuAction>
+            <MenuAction
+                disabled={!http}
+                onClick={() =>
+                    run(() => {
+                        if (breakpointActive) {
+                            dispatch(removeInterceptFilter(breakpoint));
+                        } else {
+                            dispatch(addInterceptFilter(breakpoint));
+                        }
+                    })
+                }
+            >
+                {breakpointActive ? "取消此网址断点" : "在此网址设置断点"}
+            </MenuAction>
             <MenuAction
                 disabled={!canReplay(flow)}
                 onClick={() =>

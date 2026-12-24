@@ -6,6 +6,7 @@ import tabs from "./tabs";
 import filter from "./filter";
 import columnWidths from "./columnWidths";
 import resourceTypeFilter from "./resourceTypeFilter";
+import flowListView from "./flowListView";
 
 // TODO: Just move ducks/ui/* into ducks/?
 export default combineReducers({
@@ -16,4 +17,5 @@ export default combineReducers({
     filter,
     columnWidths,
     resourceTypeFilter,
+    flowListView,
 });

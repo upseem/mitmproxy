@@ -81,3 +81,53 @@ test("pauses recording and clears flows from the toolbar", async () => {
         ),
     );
 });
+
+test("switches to the host structure view", () => {
+    const store = flowListStore();
+    render(<ResourceTypeFilterBar />, { store });
+
+    fireEvent.click(screen.getByRole("button", { name: "结构" }));
+    expect(store.getState().ui.flowListView.mode).toBe("structure");
+
+    fireEvent.click(screen.getByRole("button", { name: "映射" }));
+    expect(store.getState().ui.modal.activeModal).toBe("MapRuleModal");
+});
+
+test("toggles and clears breakpoints from the toolbar", async () => {
+    fetchMock.mockResponse("{}");
+    const store = TStore({
+        ...testState,
+        ui: {
+            ...testState.ui,
+            tabs: { current: Tab.FlowList },
+        },
+        options: {
+            ...testState.options,
+            intercept: '~u "^http://address:22/path$"',
+            intercept_active: true,
+        },
+    });
+    render(<ResourceTypeFilterBar />, { store });
+
+    fireEvent.click(screen.getByTitle(/断点已启用/));
+    await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+            "./options",
+            expect.objectContaining({
+                method: "PUT",
+                body: JSON.stringify({ intercept_active: false }),
+            }),
+        ),
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "清除断点" }));
+    await waitFor(() =>
+        expect(fetchMock).toHaveBeenCalledWith(
+            "./options",
+            expect.objectContaining({
+                method: "PUT",
+                body: JSON.stringify({ intercept: null }),
+            }),
+        ),
+    );
+});

@@ -83,6 +83,10 @@ export const testState: RootState = {
         resourceTypeFilter: {
             categories: [],
         },
+        flowListView: {
+            mode: "sequence",
+            focusedHost: null,
+        },
     },
     options: defaultOptions,
     flows: {

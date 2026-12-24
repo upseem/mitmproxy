@@ -14,6 +14,9 @@ import {
 } from "../flow/resourceCategory";
 import { update as updateOptions } from "../ducks/options";
 import { clear as clearFlows } from "../ducks/flows";
+import { setFlowListMode } from "../ducks/ui/flowListView";
+import { setActiveModal } from "../ducks/ui/modal";
+import { openMapRule } from "./Modal/MapRuleModal";
 import Icon from "./common/Icon";
 
 export default function ResourceTypeFilterBar() {
@@ -27,6 +30,14 @@ export default function ResourceTypeFilterBar() {
         (state) => selectVisibleFlows(state).length,
     );
     const recording = useAppSelector((state) => state.options.view_recording);
+    const listMode = useAppSelector((state) => state.ui.flowListView.mode);
+    const intercept = useAppSelector((state) => state.options.intercept);
+    const interceptActive = useAppSelector(
+        (state) => state.options.intercept_active,
+    );
+    const interceptedCount = useAppSelector(
+        (state) => state.flows.list.filter((flow) => flow.intercepted).length,
+    );
 
     const counts = useMemo(() => {
         const next: Record<ResourceCategory, number> = {
@@ -96,6 +107,79 @@ export default function ResourceTypeFilterBar() {
                 <Icon name="closeCircle" size={14} />
                 清空
             </button>
+            <button
+                type="button"
+                className={classnames("resource-type-filter-action", {
+                    active: listMode === "sequence",
+                })}
+                aria-pressed={listMode === "sequence"}
+                title="按时间顺序查看"
+                onClick={() => dispatch(setFlowListMode("sequence"))}
+            >
+                序列
+            </button>
+            <button
+                type="button"
+                className={classnames("resource-type-filter-action", {
+                    active: listMode === "structure",
+                })}
+                aria-pressed={listMode === "structure"}
+                title="按主机分组查看"
+                onClick={() => dispatch(setFlowListMode("structure"))}
+            >
+                结构
+            </button>
+            <button
+                type="button"
+                className="resource-type-filter-action"
+                title="管理 Map Local 和 Map Remote"
+                onClick={() => {
+                    openMapRule("local");
+                    dispatch(setActiveModal("MapRuleModal"));
+                }}
+            >
+                映射
+            </button>
+            <button
+                type="button"
+                className={classnames("resource-type-filter-action", {
+                    active: Boolean(intercept) && interceptActive,
+                    paused: Boolean(intercept) && !interceptActive,
+                })}
+                aria-pressed={Boolean(intercept) && interceptActive}
+                title={
+                    intercept
+                        ? interceptActive
+                            ? `断点已启用：${intercept}`
+                            : `断点已暂停：${intercept}`
+                        : "还没有断点。可在流量上右键设置。"
+                }
+                onClick={() => {
+                    if (!intercept) {
+                        return;
+                    }
+                    dispatch(
+                        updateOptions("intercept_active", !interceptActive),
+                    );
+                }}
+            >
+                断点
+                {interceptedCount > 0 && (
+                    <span className="resource-type-filter-count">
+                        {interceptedCount}
+                    </span>
+                )}
+            </button>
+            {intercept && (
+                <button
+                    type="button"
+                    className="resource-type-filter-action"
+                    title="清除全部断点"
+                    onClick={() => dispatch(updateOptions("intercept", null))}
+                >
+                    清除断点
+                </button>
+            )}
             <button
                 type="button"
                 className={classnames("resource-type-filter-btn", {
